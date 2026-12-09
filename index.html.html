@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลงเวลาทำงาน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--txt:#1F242A;--mut:#5d6672;--line:#e6ebf4;--pri:#D99B16;--pri2:#B07A0C;--out:#1F242A;--ink:#1F242A;--ok:#16a34a;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--badbg:#fee2e2;--bad:#b91c1c;--chip:#FBF1DA;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1F242A;--txt:#eceff3;--mut:#a3acb8;--line:#313941;--chip:#33290f;--pri2:#E8B23C;--out:#3a424b;--okbg:#12361f;--warnbg:#3b2a0c;--badbg:#3d1618;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1F242A;--txt:#eceff3;--mut:#a3acb8;--line:#313941;--chip:#33290f;--pri2:#E8B23C;--out:#3a424b;--okbg:#12361f;--warnbg:#3b2a0c;--badbg:#3d1618;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Noto Sans Thai',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.mut{color:var(--mut)}
+.hero{background:linear-gradient(160deg,#1F242A,#2d343c);color:#fff;border-radius:0 0 28px 28px;position:relative;overflow:hidden}.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(135deg,#D99B16 0 12px,#1F242A 12px 24px)}input[type=checkbox],input[type=range]{accent-color:#D99B16}
+.pill{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.btn{transition:transform .1s,opacity .2s}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.4}.btn[style*="--pri)"]{color:var(--ink)!important}
+.nav{background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tab{color:var(--mut)}.tab.on{color:var(--pri2);box-shadow:inset 0 3px 0 #D99B16}
+#toast{transform:translateY(-130%);transition:transform .35s}#toast.show{transform:none}
+.fade{animation:f .25s}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="toast" class="fixed left-0 right-0 z-[60] flex justify-center px-4" style="top:calc(env(safe-area-inset-top,0px) + 8px)">
+  <div class="w-full max-w-md flex items-center gap-3 rounded-2xl px-4 py-3 text-white shadow-lg" id="toastBox" style="background:#16a34a">
+    <span id="toastIco" class="shrink-0"><i data-lucide="check-circle-2" class="w-6 h-6"></i></span><div id="toastTxt" class="text-sm font-medium"></div>
+  </div>
+</div>
+
+<div class="mx-auto max-w-md min-h-screen flex flex-col" style="padding-bottom:84px">
+  <header class="hero px-5 pt-6 pb-8">
+    <div class="flex items-center gap-3">
+      <div id="logo" class="h-12 rounded-xl flex items-center overflow-hidden shrink-0"><svg viewBox="0 0 48 48" class="w-12 h-12"><rect width="48" height="48" rx="10" fill="#D99B16"/><path d="M10 36V22l14-9 14 9v14h-8V26H18v10z" fill="#1F242A"/></svg></div>
+      <div class="min-w-0"><div class="font-bold text-base leading-tight truncate">OXC Construction</div><div class="text-xs opacity-80 leading-tight mt-0.5">ระบบลงเวลาเข้า-ออกงาน</div></div>
+    </div>
+    <div class="h-px bg-white/15 my-4"></div>
+    <div class="flex items-center justify-between text-sm opacity-90">
+      <div class="flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4"></i><span id="date"></span></div>
+      <div class="flex items-center gap-1 bg-white/20 rounded-full px-3 py-1"><i data-lucide="badge-check" class="w-4 h-4"></i>รหัส <span id="empId">-</span></div>
+    </div>
+    <div id="clock" class="text-center text-5xl font-bold tracking-wider mt-5 tabular-nums" style="color:#F2B83A">--:--:--</div>
+    <div class="flex items-center justify-center gap-2 text-sm mt-1"><span class="opacity-90 truncate">สวัสดี <span id="empName">-</span></span><button id="chUser" class="btn flex items-center gap-1 text-xs rounded-full px-2.5 py-1 shrink-0" style="background:rgba(217,155,22,.25);color:#F2B83A"><i data-lucide="repeat" class="w-3.5 h-3.5"></i>เปลี่ยนผู้ใช้</button></div>
+    <div class="grid grid-cols-2 gap-3 mt-5">
+      <div class="bg-white/15 rounded-2xl p-3"><div class="text-xs opacity-80 flex items-center gap-1"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i>เวลาทำงาน</div><div class="font-semibold mt-1 text-sm">08:30 – 17:30 น.</div></div>
+      <div class="bg-white/15 rounded-2xl p-3"><div class="text-xs opacity-80 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>พื้นที่เช็กอิน</div><div id="due" class="font-semibold mt-1 text-sm">รัศมี 50 ม.</div></div>
+    </div>
+  </header>
+  <main id="view" class="px-4 pt-5 flex-1"></main>
+</div>
+
+<nav class="nav fixed bottom-0 left-0 right-0 z-40"><div class="mx-auto max-w-md grid grid-cols-4" id="nav"></div></nav>
+
+<div id="prof" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 px-5">
+  <div class="card w-full max-w-sm p-5">
+    <div class="font-semibold text-lg">ข้อมูลพนักงาน</div>
+    <div class="text-xs mut mb-4">ระบบจะจำค่าไว้ในเครื่องนี้ · เปลี่ยนรหัสพนักงานเพื่อสลับผู้ใช้</div>
+    <label class="text-sm font-medium" for="pId">รหัสพนักงาน</label>
+    <input id="pId" type="text" maxlength="20" autocomplete="off" placeholder="เช่น EMP-0127" class="w-full mt-1 mb-3 rounded-xl px-3 py-3 text-base" style="background:var(--chip);border:1px solid var(--line);color:var(--txt)">
+    <label class="text-sm font-medium" for="pName">ชื่อ-นามสกุล</label>
+    <input id="pName" type="text" maxlength="60" autocomplete="off" placeholder="เช่น สมชาย ใจดี" class="w-full mt-1 mb-2 rounded-xl px-3 py-3 text-base" style="background:var(--chip);border:1px solid var(--line);color:var(--txt)">
+    <div id="pErr" class="text-xs" style="color:var(--bad);min-height:16px"></div>
+    <div class="flex gap-2 mt-3">
+      <button id="pCancel" class="btn flex-1 py-3 rounded-2xl font-semibold" style="background:var(--chip);color:var(--txt)">ยกเลิก</button>
+      <button id="pSave" class="btn flex-1 py-3 rounded-2xl font-semibold text-white" style="background:var(--pri)">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="cam" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 px-5">
+  <div class="card w-full max-w-sm p-4">
+    <div class="flex items-center justify-between mb-3"><div id="camTitle" class="font-semibold"></div><button id="camX" class="p-1 mut"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[3/4] flex items-center justify-center">
+      <video id="vid" class="w-full h-full object-cover hidden" playsinline muted></video>
+      <div id="fake" class="text-center text-slate-300 px-6"><i data-lucide="camera" class="w-14 h-14 mx-auto mb-2"></i><div id="camMsg" class="text-sm">กำลังเปิดกล้อง...</div><button id="bFile" class="btn mt-3 px-4 py-2.5 rounded-xl text-sm font-semibold" style="background:#D99B16;color:#1F242A">ถ่ายด้วยกล้องเครื่อง</button><input id="fileCam" type="file" accept="image/*" capture="user" class="hidden"><img id="prev" alt="" class="hidden mx-auto mt-3 rounded-lg h-36"></div>
+    </div>
+    <input id="note" type="text" maxlength="80" placeholder="หมายเหตุ (ไม่บังคับ) เช่น ทำงานนอกสถานที่" class="w-full mt-3 rounded-xl px-3 py-2.5 text-sm" style="background:var(--chip);border:1px solid var(--line);color:var(--txt)"><button id="shot" class="btn w-full mt-3 py-3 rounded-2xl text-white font-semibold flex items-center justify-center gap-2" style="background:var(--pri)"><i data-lucide="camera" class="w-5 h-5"></i>ถ่ายรูปและบันทึกเวลา</button>
+  </div>
+</div>
+
+<script>
+// ===== ตั้งค่า (แก้ตัวเลขตรงนี้ได้เลย) =====
+const SITES = [   // จุดทำงาน (ชื่อ + พิกัด) เพิ่ม/แก้ไขได้
+  { name: 'Main office', lat: 17.967318, lng: 102.644212 },
+  { name: 'Site office', lat: 17.882260, lng: 102.661335 }
+];
+const RADIUS = 50;      // รัศมีสูงสุด (เมตร)
+const START = 8*60+30;  // เข้างาน 08:30 น.
+const END = 17*60+30;   // ออกงาน 17:30 น.
+// ==========================================
+const LOGO_SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABgCAMAAACQTr/kAAAAkFBMVEW1sKDHpjXPohXEoi/SnxTTnw3PnxLAnzjUnBbTnRPWnAzTnQ7QnRO8nD26lDimj0SZgDyMcDZxcW99ckV2bVt3Z0RlZWZjY2ReZWVgY2NkZVljY1xdZVtlYl5iYmRiYmJiYmBgYmVgYl1pYFdkYGBjYWFiYGJhYGVdYGdfYFtlXGRqXEpeXWJcXFZbVVEqIBZYj6TDAAAfdUlEQVR42u1diZbjto6N931rW5K1U9RCre7//7u5F5RdVb0kmZl3zjg5w3SqXDYJkZcACJAA/ccf/1/+G+UxPMvjo3z544ciNYcvBX//UOVT5VeV57s/POvXz/jxEf/35fHtjz8G1/M818XPVBWFF4bBXxSVKs8dG0k7Ff62UeyNxEu+SNN0rPhnD0HtkfA7FfSHYHEMZYkfVVUVVa/SVKVA4LclDJXnJShKJYlJlA7l7TT9aKN1FFlQ4lhXqFoWRQnySpOyz4f/nn5WZ1nmaQ2Kb1TQ4xdYGGxijGn/RhmaUBEAopZ4qW6aYuh/aNn3DQp4t4ndEpXLuCgIlur/Bv0BDRvlvT9Yed4519+XG/7d8i4QFghCsGCimuB2u9lGeHEbq43141CXALYQsFT4J9SlJX84/BUDrncFSymfWJki786HPy/Hw6n7/mhUXxVxmVaJp+JvfPdwWH2utlqtWPX79++D8iCFhfLvQeecDn+jnKTd46146xNYvp+q0q1N3F1Ok9n0z8vkgpFkbg8tRGnUze00+WXF2aTDoO8QRBVr/x4Fzvkw+yvqbHZgO6wK7wkWtEoY1nWLqZ/M9pvNbjdfz9fr9VzKWgpebPb7/Xw5XTlEq6qMIVjN0J1X08V2u17jUyn73W693q6JKrDSJRZBXddhdznM1vvNerPZjGRf9DdzvMnfm/V2P7ZTbyqGQEur2m2d82y2JzKb9W/LfDk7UrrcnoKbpLqMndNsTrA2QJNjni/YfiJC6DZNmjSBX9cBZsKS/hX13Zaf7bab7ZrkH/fobcHyfT8DY50hJEvONZnrF2U+323WeyuI96Q3nqEBUXXOcbbb7tBmacuCjCZj/tZDUyc6utc9GZDMBPYDI/1IerHY7fcL/FwfO1If3hYs5fv3zHTX42wKPNDlBcXi12UOtKwgqsrQ2kp10F0PU6K1WQLsJUls1zMKkwvG0j7B8kGdjLVYEMz5T/SXy/0UIC+mK7aroeHU+66GmXlAmkQEOb+/xQqSttuLID5c3/fYVqsGiyjV1m4OJFhpuxPFM7j4tMoS/647UoeIL4ClrfMjWEsyllVY/T0awnc1HTDkJKQQWrAga8JevyzUOfPZGUOKXO2zadPUfX6aLLdAa7GkJKEInFGksQ5mfuoPpC5qCVK+hBT+SHYEa2IVVu2/J1gu1HvmK1gNVCl2FLv1Bpp6vpl/KpvN8/cajEMhe7hauwmcmKyuBwjiRtT/kqvbbOKIko7gtVTG9zWpU4fvFqLTdvMfy3K63GwXog6/w+OpYv2WYlim2f1edZej8NVS5nm/oRaG2t38NCp+vN3OVlTDbum6OkyNIefALtit51A80Gp29b83oVYmLVOPS8B+Z2diOZ2/pmH3Caz9druwwuuVLG8phkWZZWkOlbIfFdZ88zSsyCdfyig92+10AkF89C6cathbRkcP53ycAagpGGvPD8FYum0LDXdbgfpkT1VGrt3N1y8T6wOt/R5cPRUh9BrvbcGKi8Q0DtZ1grQTlSMGogXrWez0LxdWjLY7az+kYVMCKy8Mgk5sU9FXdsxupABWEGlfzFEw1mZH1b7bbZ5YfZBfUhVamq5XVe8LVpyYcTSisjicxZ5FzJ9XoexYTbykiT87OKLCfTrgUOOKq+lSkBCrwVQKYOU59BZEfDblyrAj/3Ad2G+slH+U7XZjTX5uElXpu5UnWGFoqo7GNdbv/YaD/TSC7cdwxJyAFlsSz83+aaHXtWlNhTWiGUZLfrQaCtj3bRxEPt+HKhN+ghskJHc/LofbrRXe/r3cnK9g9V4QZo1zoMaCsFEAsShZd5fK5eXfco2b0RAje4mcitD0tVHUWjA8G/Dn9Gm6u0FsTFrBxFKUTyA8h/LfQCdCguF4rz/ISllOJwcx+TO6EyzvCtbgHPc7AQtoQXvPzufz8Wt5bdEcxdCGabGeHUXFJEGYGHji2m+602o/p9Xw3fW09ox/p5sDEad4wryCssNEHM+X8+EnuofDFdRq1/ffF6whDZp74xyXWzGj57vnAt5dnV+WC9QPxWjz9KjjIFBeUhRedqfAra0Q1n4UplEE8wEr4VJkmC7jwjZ63H5BuSvaPgz0O4OlI10DrOmOOncpZpaA9WhbSJefVLbAqSmCIOoHiJrV8dD1NOQfKoxgTsXKM5mXX+2Gn6tN7eODCH4OhJB1YSZwwZiuZLOq6mXTwlTPUgxt65ZNEOjkfXXWgPWs7gHWxi7lu80I1gC7/GsxYVTX7RUGAuUVXAKD2xFDHsanVlVr2rw7dbLX4EORlXF49wHfbEnDfjrnSmm1+PANqs58pe4aUxRxUVXpG4Olw6ouPsDaPMF6gJfwz7xK3TZPsPaysQB2saYp3RqtySdhfnvQVu11ExdFoSNZCRd0g6b7HUwG2T19uHJ6w+3Dz6UvCm4ovjNY4RewaP6MYIUhwXoenPFAIwzudUGwdvSEt7RfxUe83wd6gSbTupEzv9pthiBuW3hB8KIW8AnnU7iGi91zU2EYT88+SloqrWVZ/ceARUNot5hZzlK+/+VAD2D59XCZACzgtBDfZb2SFRG8Bbh88Bc0c+S7fRA0GLjqIIRbbqJabbi3mwqui3kolWxnv8iXePn2YMVx8Zmz5rAapwIWT1I/o1VnI1j7D4tyu5HFrb9rD0iBN3QIE0KZqonudZ0EDmwJAWt0oWUX1K2NS3DKz2CJ78xjs38mWDxMVC9z+jNY5KzFzq6ce6u2sBrcfeVXPHpNddVyLahDrISzHb0bqbqcyS4oVlmwVhhaSXyWESb1lvb7B1gQw4/VcEewxFR6xOrzcABWHQbKgjXu1n0g8HBNfYeWpzCVJcCK/brOoLDWm8ULrKc/03JfJ1RfwXq+/geBBafkM1jpUzzKsqgIVmJEDC1YVhKn1EOP4ZvpqbaqxEBTJ62CYQBzFHz1wnVp/Rm3bbGsKjkkSbLkSV+FPBV/Vyn8UPCFGKV2ifvEWbKp9JpomAaZDtV9uNIeX3D7eENw0UIEsXV7GhAKo1Ul/Oq6LriTvFws9xbW3XT0g4o4foV9fGDzrvL3A1h5YZ5gLbjJ9FLw6VewKl/F+jNY8/V8v/tYEbMG5gO9FFUQrIRuNcFaWkj3M2vqVm4MhZX+w8r/Aqy5BYtnz/ASYRB01EV+A7NMwKJxmduNGXuMuIMQWquhJ2f928GCEeSnNMmvq09gcbtmvt/Pxj3mESyg1fJ0ey8OpHDWXM4av3v33isBlvp3g5Uq2JtFEzVfwaKWmy9EEOk+axFD3QAsOXcV9b54Oeetq9PKLZT6l4PlA6ysiAAWLPilQLCzJw77zbg5Sm9SwFIAiw70Tk4SbRG/KA4aVSVp+Y/D6n8CVhlZzrJgLQSrzXyMAfk+KJ1asCpV8UAHC+vueZxqjXeA5Zl3NQ/+c2AlKhzBmn0GSw6xJKDqcYez4ymC5We+bhg5seVuPfdVd4vpDIA+HoF23SxJk383WFn6FMPZU2cxvGO329iomu8u3B2AhUYEK9I84l4uNyC6WPLYyJ5zxcTqfW3P/wVYqf8BlqngIIcwHbitvGNMw5JHZ+Aa2dT6Xn/rw5j7FHEcE6zIHW0HVF7ueaizltgbN2MkqoVL/XM0/X8PrKqqahUQrNUTLJ4FwXAYYzn6KI5TLwVWhUr8yM9cntkvF9vNei9g7WbjjnOjzL8cLKBV6ydYPFqW9RCgTce4ht6HLcoEAqBVGXWvjRyNcedvvdzzaNWenSmey7r/drB8CxZ3SucbgrXcyTa8bCXcGwhgUVUl92gKY3y/z7Ainm385H5JsPZ2g4Jxc+bfrbNSld0BVg2w9ov9hicbPI5djHFtjS6rUGfc6cwy/sKaWBYPCOLCRpvycHs6sZt//PhfDZZSBpylBKz5B1jTmWhtn8am8uWURn5QIMv4QxBlq3T5jL3ptQjgP2hV/Cuw4jLxbIaSTbYxNYOOKYYEywaFPg8gGl2U3JapTdu67v3uw0oPY+2G3XkyZaD3WnYM7YHF45vX/OvAIkYfYJWmDr6AtVts92K6927tVUUBsPww7x6PB8ArPcNAVZfn0fMdtZYEf+ymR8dKLZX7F7D+EftZcagA1moK63K/3C0k1kHAchP3lT8m5R4GScbVcM6D/g3U+1RM97rOEmh2lWV6cM4Chgcdn/m+qbPH9TDZveK9LbwPGq9iayXWQuXRCBwlDQPMe2+wAh7fAyzMPrenAJZ1i+MGdkDYSLG/gjzPYZdDX0NlQWMtpWKtder5co7FYMmDGFOmUrRhdW1yxtBIENwn+6EJg0DSFPNwLA1PGksGdb0xWH0cNAKWbNNBs+xGzups+TkwZDJdS3D2eBRf11VRckO9KnMeE4oPWGdK2wPtunCgtmQPfm3tB8be/DI5zOka4751rEMPsxwDGsGSM67t9Hi5XE6/LOfzcTalFO62O2u6f6tb2FdQ7lnI1J+lsNuj5rYpADO1sXF/iwXM+M0WP2ezj0CjL4Ur5RCo9wYrrFvnMJUTG+5sMgRyNvlVmbFMp3Y3b7eXHT+3Nl6paTRkNuNpYXV4psFaPAwZA7TE7ybjArPJbP1zLtjMmqx3t3xjsMoQiqU7zfZjSCSYZgdVv9zvf0hFkljTxWLcn1qOVoPp3VjrO7CSs/oltNLMLpE6hVKKa8lwWglryZLIfYr9Rlylz7k7jP2jyVozAPp9wdKqrovrcWajPYmSDbzd/qaMYI1C2BovYsxa3TDhZEEL1G7GMDE4CAtT13d8slp+Omq0QaW2PKnCbF2OW/mV9t51NfRUxUxDhisTiKWEKY+ofM7aeo7KBjosZ2I1uG7rKQELWJ0nssewWU5lDzmDERvTVL1HwnOkvfwSzfu1jPkVD5hcbwtWSe1c5dA3ZK3lfjqCBSU+XU4/AtXt8MYkjO2YN+K1bakJlk1T3ZFDts89ZLccitYla0WgvqQcyoHr1mYA/ZBvKCarbHl5Vfq2nFVVlR+pQfbMZUD7zaij9jQmnoWvLFp7Jn2drP8cFzGjjSJJR9mTsSTvYPQBm8okilkFjGlbSujRnOHhi+1OElo/lcUCMO9mEgrgMUcxeVewdHSHeqbKoWeyH7Eape6VPSliyTwm5o0I6/g6hjkJIRxE0HbSdLPf7OYiUF7ZZyosWviL3fU4XW+fS4VEQCye6o+/wdPcILS+oxdGjXKTdwVLV9yqs4lbG8tCmzG/9AUWf8AW3cMCGHfdXV8V8JZ6I0gvJRl1T6wWO5t/4cIDIliVK0lnYxr05ld5shasnd17vkdD074tWKFKICpnisrTgPi8dL1SAq2TZ033Bu4w/GeYnpJD8bX6cgwv8huAVanSLZijv5dEqt+Upd3FkXDxKCreFiwbafuwa/9vB/NKgLaJTN905IGzgFVEhbX8qCHpu3ZFrBpuNmvtmsI5zuabxeIHE+KnIvbDHcvsW4LFQ0FGD5uC0bJL2gi0G/fLr4VK3ma92fNnFwKoVQFvOYAQrqafFoIljfylja1RmmBFUWbogu8pgJIB9Ivk67lcWLARlOvavCtYqcdQ4TYfb2gQG/F31xXsngF8TaPTqlS6kdsgXka+5IUx2VX2kGHGwX3xsV5mBdMvNi8b9DcFbjzVFgT4bRPKJdPZa3nCsNz9bK5/LrsxgM9olbi85QhWw2S9J8OMOcPgy/VuzPJ6GFelPsG6ZznTqXbbvyj2COTxxlcVxJ69e0EORv/q+hO7zjFtjnkCTXM7/LrN5HCxOfqJ70MQ7y7ti99RFbZ6Xq/ClKcofVvOMkZJXgrUz18VCqHPsHi5MaRqgm+/r8t0i1QlqdJBoOuyO5/+XuHtbO8KVspbw5rGr8Fb3O7ruvy3pcsb19WDtikkvLgnuNk2z0YfG4ZBQMISmAywTBbgI/vp7+nz01vses37gsXrirj9UMOIhGFUvMpPN6fBxnQ9rZQ3goWlDuZBUZZFoccSMm8njOOwwUOSMExLBVNOG7wsq8Ymgf22YJnp8t68MVipBSvLPBHJT7l+/o8Fago1XQ/2WSLXHKGhB1O9KpQvtZ9NPPwDomnICHGTaICVypv+nxaTlMrzeuO+relQpuMdKymv58P405IZ8FWZvMqzWZKGDex9t1I2cB10ytLzwU6vys+r/8B9FQMa8AZ0Io++Xvz5+24RbiygWfa+YJVlKmOvSiZWfMnZ+aEwuDQBw8AmHQ/+vEQO/X7eDh5bED7qLtAvXzkCf1KSTCbuXcEak4wwvFCHYYhpHUNcvoBkj0IziWUQtW3ZSFBJGeLwk+gyqGZElMkE4MoXWJ9CaD7xmpLFhsuG9tM35iyCBcmRK+14pyb7nDH+k6FnTDe0ImYAFRhExTAIiAITuuxgYU99OjFlSSy3Ak9hq6/c85sCPC2J/xxjJeNpd/IfAEspiYfkDZmQJIlwYWZbHCse2it5pfGirKjOQh5VlcWooCAsFFqfoUaS5sQ8J0km83hpG/UPUA5Lj5HvIpFeyXygTNhY8x5LLxW2iqkIGIfCtDJ7UC36wE/QwYp4syu+HXdSKUyhQh8qXtDE1FF8zOkqWSeVa73wCIZcUAZMIiuY5MoIJZ6FQ53GcmeRdIvRHCXwBO9k5Bffxo95ch+rD7AqgsVwlyrxIm2KvFAwn+JAZ6lWedfUfmRMVuZ5CfM7Td04bnXIqokXV8Y3rcL7hb7f77wzJL3fXTdL28qLoiDMajnJiHTsGrxlsjQojKnxkKhuW/jJGUz7uoJd4cOH91QQem5FvR6Fyr/7TXNH793sHsV5HiQZ1tK40RhYrDXwz5TremHYJKjhuwkzQYsgrOus1IoGc+1rt4UQJHHoegHvfkQH9B186+tE53ll3Drz4pyHT2mM5cc1Lt4uDLVpfffj8F5XKtWDZ5o8RC880z/BMpkehgH25jDU9dANfs0DiG8uXrYNDMUKcPTDQLMzTJrHALPUa5qmkHtbi6aui/zReHXd5o8BdljEt/vKZ4Zmg1fN0CewY2PXrYvu9o15YaDWNH2dX28B2JGZ6I+m75ve1429yripzaD7+z2CjXtze8wlYIqCnLbvUBvUCvASj8Z81BGI3W5525dNzsYR3m7alvfKKjyya/q2Hfq6b/KGmX3O7day712H4fb8hfZVg67xPphBBuqj5xEc1Li75oNuCs+3gSFhmQGh8UQ9729Xp6nvoXM65Y69oPUW3+/D+Hn3CFiBd/Xcbje2coYm7PB6eNyuF7n1Nb+N97QGtclJ4SJ3tV5zz4fDcx268bh+yOFcdUVRte0N1ZzntbAXksmb/HYLa591goGMXzZjJ799e94O6zTD7dq17jCQUve8TfYWBK+X+Y3kUBWuBboPyDCym21/4QPxOOn27Xr6xioyZCePQTjqK3Y418MIFlO0jO4u9r7V07U7HU65qfPL4eCcVuObUXQd72M9wxvGj56JTIfT7YYfDi9rPeUPVFmhwcl53d16zlu2w7un8wmtmsg5HK4OSM9Q8ex05wnAilV7kxZ87/o8zL92Z5Ai8x1OHf3WAiBbwn/cnGd3+awz2KY7gdLHc53reLEs+o5e2R44eHnt6wafOc54ee157J+teO4uz4tlhXBuWv56+FHsWTHUOjED25wOx+PkBDKnrjUYx/FynMyOFiHnNJEIBbx5Xs2O14FXT85kRIfLBU1urLI6Ho+rw5k3w8IbxsurY+nyPYIVOqx+YD0MAc/CENs4BFh8Eto4l9UMr44HfHCZTU+3HrNGsKBDBIwj5gW1pDJgOKGPIMyHn50z2x7x/rXr8CFI4qVzRLd4e8sJDz5cW17jwT6QAHnjejqyhlQ8gxrbn9hhjPXa5dfj6vyoP4GVgdkODAZBVw8XDiDUFqzZGe+dV0cww+rCEBr8Os+ms5PzuB6n89W143EhUWEEzeqMGgAOYKEdRjThIy9ydQpnCM42CVzkWRylPKuNIt50esbjoYWuq5l90OF6ma3xIHKfMwCspDuvhC6osbv4fZ6tLsf1DJQFLEwoBwE3vfa4kUlKHTA4SmeA0Gp1hVbiIMGIQijH3+gaanQCltR1OImX43QmrDY5Dy+wUl0x6ZTSxLHYAQSBgIUedE13OWKAq4PzyElQwDpcmFe/BodxB2w2O3fMbDo8wSLIUAUYinOYOL0ZoC/AO2eUGQiMvcfHfFaFFY8j4qdXbnmdL7frWdhuPSU/TI4OVTb03QT9of7OpbuMFQNYeLywxFkGfT7jX9fco8EBWFiRnOOM754xAHDtJY/zy8yOLGiUrhm4Qmp5w+m8gC+6PB45ZQamBcifwPKUP4LV3PvrCNYQDFfLIS1zgicY+OFWM9qGY52hNu8pmhyuAy+hxMMJ1mpC2V9xUiZ4Dl5BNxxW17rWWq70wXuT2YwEIAPHmYB1dmB6tHgEimhEiBLF3Y79fORjjg4Wp/qOJ03OUX2P6obdhVpnd8FOAPEEsJ4qjXKJNVLACggWFOSKBAUsQDyCFd29WAtdPEH13QgW8MjPs6NIJBQG2GvIXmBVmYmF17uy4VQRLMoDOYQz2T05+IHV6GAZ4wQNTW7jynbCMCEow3UFgTisptKV43mUfAD9wFL8oIycoOYp5+w9dPyUuKFlTzUqLa6dhMMJ5EdHVAPgJVgM7s05TR3tEoqh07UPCjWHCPmc4iPZWzyfqXglfW3lNKGABbUJZQFigA/iI2JIzmq6AXaHgOX7wll4BUuiE7AoPnj65PzotWfEKKU3U1idhXWKsw2UsKpacaIS4DReqWtQMDcXUZWgegFnUWcdz2QJ8gS6fbELg2il2epMiXSwREOprKiz0COpgYrQCRcKDtdqSPpZVnA+6Hy9WRVDWTsfOBUFA6FziiFrOVTl0l2qUAo/VQPVvPRxjwaBl2MtAfe1FEMYBlaBUjNSB4tWxdNg51SyljnVIGCJOr3aQRyo/cn/sEU9Vz3BSoavq66NzCNbkAdWshpiIeZ6eBTsMIcXmSG2u3AdlnaQxu5iV1GwB1niSRcifSDDClhWP54sh9rlli1kob9YKmRhAYvLLTQEXVKmMEp3UOso/HcYV1lM2eolhtAGly50qUMdWKZU/d0jd0QLrlbjIEfLAbwcViJWoYDFGkepI0snuPDE0YfK9fQTLD8aH3SS7tmX6MNzpM7wtGFkrT3lWEK6B3pzxR/S1xMNk9O1cQvRdXIFPoed23ZYmClkjbrhlxBw8xNXw9NryPbxpH4lP5yEs/K+kOeFng/PtBvHeO5Gs/DEZfCP6+CyB+fu9rQFnTxRNGZvedHm7GFvqJVf7R3WtyN7NAmXi65Undiqr47QdIVjYfudPMFiFI0b0i53nBtdiXy8KG1oxZalnWzgCzi0sAO4GXAWWpfewhnUYecOLrT7LUYzuB+0j1mT/5wu9EZicKXQNqsLWP3dzYVzyMFc5fq3K9+yX8sQDI1z7QpTASKQcILewzw5A/cPi6LtOhuoG2Oy0JJWeU5Jcnv8ztGx5x1vylQ5sLt1jdQc4NQQc+kMzXNXQ/PjwTkMOD+ns1K7A70gocsPivgGL8sNeWoQhMbzmtc3DWRZZX2ynsqhyPmlG/Cb4AXREAl9Zk60Pbw5ft4UGKuvo6GDZ5NzVW9b5ts3dMoM3g0YBx7pRle+Dunn2S8KoatoQjRpWlLpODXiXfa9xg9o7gjk4bhq+NHDjRMT8WtWBnjQPi8FqopAvg6ElwLhFxxf8CA8wEYyO0w0epUoDCknfnAx23wIIt6L49wwAluFFkMtTiSvZ2JPXHiTQyDfNzK6rYwr7u9JDBpw3T3VjFs0vOJDst9CuS7N9yuG67FL93tW835bPR7m4I37XUnsowyjqDQckdoolbAaj1LR1ZLbC8b1TKsDG0NZcw8eL2U/MC4rEIjQujCmTbi1VemMpDN+QYuklLmm77OMffH9SGMy5ftpSMz27B7pzFTGdU1VNFEk3can9voyTGRtdNAUIQ+sTOVjkuKcU1xLxyPeBl1zBiv+VYaBFrIYilEcYRShgpEwPV0UDET8BFbIS/tYilaulIn8uxShnvHQL6gscWNzVfVd5rzhhohvlG5CbrE2goZWHLDUjoNABni/6ziUL+MJNSN20oq7BQx0NmRKlsQkaemxFaekrt2kMeRfxeuTEokhs2Dd64xfiBE9L1Ks+I1HYBXOlY4LfieQH6K7SRBCw8jpZp2ZNgch17dYCQSFfHENrzjz3aQi0jKbWoaGSa+UZpd1WTLrw0tfYCldmZbf95LHDKlBdW7I8Sos3wdzQF1oewKhyjIOC2DAEy+JdC8rzB+PvzCRrVJ+1RuTArymKCsInpQs042qlHxzEWqWmV/VJggwwMg3JbrNR8d4nJy9VVnW37M+bireBcc9laqUaEyLPNgK4yNYMjwo/rjgnROKX1ajIPiaACqDB4CBe7BB5SdlnGN+hJjlnDDGf6rk7SXal8uho6wtQE6VNkaWwwbTo2niV1XqWQXvjueGckgjW+HcFea3v4BSWYZhwF1mk8l3qEiRBMzU4s19R7kLCz84BV5awSSJ5A4fbRHWfmIvluaWK58jx/5JEHjgEe1VdlM+ZXVyChgvM9AReK7xgG7KE6e2wBhk317r1B93TAEQN1IBNkhmHvfBff/uy//cnwUl1+O3SvEYM/bAawG3yoGXr6XPKeee319lUj7NSAJRqkIlxwcqNeT9xEtYxUsB1kM1vyj988jT/sXy/GR89fHOl6IbOFzNb0v/Ks0gu3HNL+o/P2/kp+6bZz/sh7/o6ieyP/ZS9D0o8C088kstW6V5Pe31CcWmFy3/qTbA+vb/5e+W/wIUDIqCVEQ/FwAAAABJRU5ErkJggg==';  // วางโลโก้แบบ data:image/png;base64,... ที่นี่ (ว่าง = ใช้โลโก้ตัวอย่าง)
+const $=id=>document.getElementById(id);
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxXCpmQ4VrhouaFcmJRyDJ-Q9Tgjw-4Qlu-xFhsvC60gqcy11rCPCPsp4BQoI5ULsnGxA/exec';    // วาง URL Web app ของ Apps Script (ลงท้ายด้วย /exec)
+const SCRIPT_TOKEN = '';  // รหัสร่วม ตั้งให้ตรงกับ SECRET ใน Apps Script (เว้นว่างได้)
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(LOGO_SRC)$('logo').innerHTML=`<img src="${LOGO_SRC}" alt="โลโก้บริษัท" class="h-12 w-auto rounded-xl block">`;
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const S={tab:'clock',inT:null,outT:null,mode:null,stream:null,inSt:null,outSt:null,inNote:'',outNote:'',inDist:null,outDist:null,pend:null,test:false,testDist:18,testSite:0,testTime:'',block:true,busy:false};
+const tabs=[['clock','ลงเวลา','clock'],['hist','ประวัติ','history'],['leave','ใบลา','file-text'],['who','ใครลา','users']];
+const hist=[
+ ['จ. 1 ธ.ค.','08:24','17:36','9 ชม. 12 น.',['ปกติ'],'Main office · เข้า 12 ม. / ออก 9 ม.'],
+ ['อ. 2 ธ.ค.','08:51','17:40','8 ชม. 49 น.',['มาสาย 21 นาที'],'Site office · เข้า 25 ม. / ออก 18 ม.'],
+ ['พ. 3 ธ.ค.','08:28','17:05','8 ชม. 37 น.',['ออกก่อนเวลา 25 นาที'],'Site office · เข้า 7 ม. / ออก 14 ม. · หมายเหตุ: ไปตรวจหน้างาน'],
+ ['พฤ. 4 ธ.ค.','09:21','18:30','9 ชม. 09 น.',['มาสาย 51 นาที'],'Main office · เข้า 33 ม. / ออก 21 ม.'],
+ ['ศ. 5 ธ.ค.','08:30','17:35','9 ชม. 05 น.',['ปกติ'],'Main office · เข้า 10 ม. / ออก 16 ม.']];
+const leaves=[
+ ['ลาพักร้อน','20–22 ธ.ค.','3 วัน','อนุมัติ'],
+ ['ลาป่วย','12 พ.ย.','1 วัน','อนุมัติ'],
+ ['ลากิจ','30 ธ.ค.','1 วัน','รออนุมัติ']];
+const who=[
+ ['สุดา วงศ์ดี','ฝ่ายบัญชี','ลาพักร้อน','วันนี้–8 ธ.ค.'],
+ ['ธนากร มั่นคง','ฝ่ายไอที','ลาป่วย','วันนี้'],
+ ['พิมพ์ชนก รักงาน','ฝ่ายการตลาด','ลากิจ','วันนี้'],
+ ['วิชัย แสงทอง','ฝ่ายขาย','ลาพักร้อน','7–9 ธ.ค.']];
+const pill=s=>`<span class="pill ${/สาย|ก่อนเวลา|รอ/.test(s)?'warn':/ปกติ|ตรงเวลา|อนุมัติ/.test(s)?'ok':'bad'}">${s}</span>`;
+
+function tick(){
+  const n=new Date();
+  $('date').textContent=n.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+}
+setInterval(tick,1000);tick();
+
+function worked(){
+  if(!S.inT||!S.outT)return '--';
+  const m=Math.max(0,Math.round((S.outT-S.inT)/60000));
+  return Math.floor(m/60)+' ชม. '+pad(m%60)+' น.';
+}
+function renderDue(){
+  $('due').textContent='รัศมี '+RADIUS+' ม.';
+}
+function render(){
+  const v=$('view');let h='';
+  if(S.tab==='clock'){
+    h=`<div class="grid grid-cols-2 gap-3">
+      <button id="bIn" class="btn rounded-2xl py-6 font-bold text-lg flex flex-col items-center gap-2 shadow-md" style="background:#D99B16;color:#1F242A" ${S.inT?'disabled':''}><i data-lucide="log-in" class="w-8 h-8"></i>ลงเวลาเข้างาน</button>
+      <button id="bOut" class="btn rounded-2xl py-6 font-bold text-lg flex flex-col items-center gap-2 shadow-md" style="background:var(--out);color:#fff" ${!S.inT||S.outT?'disabled':''}><i data-lucide="log-out" class="w-8 h-8"></i>ลงเวลาออกงาน</button>
+    </div>
+    <div class="card p-4 mt-5">
+      <div class="font-semibold mb-3 flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5" style="color:var(--pri2)"></i>สถานะวันนี้</div>
+      <div class="grid grid-cols-3 text-center gap-2">
+        <div class="rounded-xl p-3" style="background:var(--chip)"><div class="text-xs mut">เข้างาน</div><div class="font-bold mt-1">${S.inT?hm(S.inT):'--:--'}</div></div>
+        <div class="rounded-xl p-3" style="background:var(--chip)"><div class="text-xs mut">ออกงาน</div><div class="font-bold mt-1">${S.outT?hm(S.outT):'--:--'}</div></div>
+        <div class="rounded-xl p-3" style="background:var(--chip)"><div class="text-xs mut">รวมเวลา</div><div class="font-bold mt-1 text-sm leading-6">${worked()}</div></div>
+      </div>
+      <div class="mt-4 text-center">${S.inT?`<div class="text-xs mut mb-2">สถานะรวมวันนี้</div><div class="flex gap-2 justify-center flex-wrap">${dayStatuses().map(pill).join('')}</div><div class="text-xs mut mt-3 flex items-center justify-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>ห่างจุดเช็กอิน: เข้า ${S.inSite?S.inSite+' ':''}${fmt(S.inDist)} · ออก ${S.outSite?S.outSite+' ':''}${fmt(S.outDist)}</div>${S.inNote||S.outNote?`<div class="text-xs mt-2 text-left rounded-xl p-2.5" style="background:var(--chip)">${S.inNote?'<b>หมายเหตุเข้างาน:</b> '+esc(S.inNote)+'<br>':''}${S.outNote?'<b>หมายเหตุออกงาน:</b> '+esc(S.outNote):''}</div>`:''}`:''}<div class="text-xs mut mt-3">${!S.inT?'ยังไม่ได้ลงเวลาเข้างานวันนี้ (เข้างาน 08:30 น.)':!S.outT?'กำลังปฏิบัติงาน อย่าลืมลงเวลาออกงาน (17:30 น.)':'ลงเวลาครบแล้ว ขอบคุณสำหรับวันนี้'}</div></div>
+    </div>
+    <div class="card p-4 mt-4">
+      <div class="font-semibold mb-2 flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5" style="color:var(--pri2)"></i>ตำแหน่งและการตรวจสอบ</div>
+      <div class="text-xs mut">${SITES.map(t=>t.name).join(' / ')} · รัศมี ${RADIUS} ม. ต่อจุด</div><div class="text-xs mut mt-1 flex items-center gap-1"><i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>Google Sheets: ${syncTxt()}</div>${Q.length&&SCRIPT_URL?'<button id="bSync" class="btn text-xs mt-2 px-3 py-1.5 rounded-lg" style="background:var(--chip);color:var(--pri2)">ส่งข้อมูลที่ค้างอีกครั้ง</button>':''}${SCRIPT_URL?'<button id="bPing" class="btn text-xs mt-2 ml-2 px-3 py-1.5 rounded-lg" style="background:var(--chip);color:var(--pri2)">ทดสอบการเชื่อมต่อ</button>':''}
+      ${S.pend!=null?`<div class="text-sm mt-2 flex items-center gap-2">ตรวจล่าสุด: ${S.pendSite||'-'} ห่าง ${S.pend} ม. <span class="pill ${S.pend<=RADIUS?'ok':'bad'}">${S.pend<=RADIUS?'ในพื้นที่':'นอกพื้นที่'}</span></div>`:''}
+      <label class="flex items-center justify-between py-2 mt-1 text-sm"><span>บล็อกเมื่ออยู่นอกพื้นที่</span><input id="tBlock" type="checkbox" class="w-5 h-5" ${S.block?'checked':''}></label>
+      <label class="flex items-center justify-between py-2 text-sm"><span>โหมดทดสอบพิกัด</span><input id="tTest" type="checkbox" class="w-5 h-5" ${S.test?'checked':''}></label>
+      ${S.test?`<div class="mt-2 rounded-xl p-3" style="background:var(--chip)"><div class="flex justify-between items-center text-sm mb-3 gap-2"><span>จุดที่จำลอง</span><select id="tSite" class="rounded-lg px-2 py-1" style="background:var(--card);border:1px solid var(--line);color:var(--txt)">${SITES.map((t,i)=>`<option value="${i}" ${S.testSite===i?'selected':''}>${t.name}</option>`).join('')}</select></div><div class="flex justify-between text-sm"><span>ระยะห่างจำลอง</span><b id="tDv">${S.testDist} ม.</b></div><input id="tDist" type="range" min="0" max="200" value="${S.testDist}" class="w-full mt-2"><div class="flex justify-between items-center text-sm mt-3 gap-2"><span>จำลองเวลา (ว่าง = เวลาจริง)</span><input id="tTime" type="time" value="${S.testTime}" class="rounded-lg px-2 py-1" style="background:var(--card);border:1px solid var(--line)"></div></div>`:''}
+    </div>`;
+  }
+  if(S.tab==='hist'){
+    const today=S.inT?[['วันนี้',hm(S.inT),S.outT?hm(S.outT):'--:--',S.outT?worked():'กำลังทำงาน',dayStatuses(),'เข้า '+(S.inSite?S.inSite+' ':'')+fmt(S.inDist)+' / ออก '+(S.outSite?S.outSite+' ':'')+fmt(S.outDist)+(S.inNote||S.outNote?' · หมายเหตุ: '+esc([S.inNote,S.outNote].filter(Boolean).join(' / ')):'')]]:[];
+    h=`<div class="font-semibold text-lg mb-3">ประวัติการลงเวลา</div><div class="space-y-3">`+
+      today.concat(hist.slice().reverse()).map(r=>`<div class="card p-4"><div class="flex items-center justify-between"><div class="font-semibold">${r[0]}</div><div class="flex gap-1 flex-wrap justify-end">${r[4].map(pill).join('')}</div></div>
+      <div class="flex items-center gap-4 text-sm mt-2 mut"><span class="flex items-center gap-1"><i data-lucide="log-in" class="w-4 h-4"></i>${r[1]}</span><span class="flex items-center gap-1"><i data-lucide="log-out" class="w-4 h-4"></i>${r[2]}</span><span class="ml-auto">${r[3]}</span></div><div class="text-xs mut mt-2 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${r[5]}</div></div>`).join('')+`</div>`;
+  }
+  if(S.tab==='leave'){
+    h=`<div class="grid grid-cols-3 gap-3 text-center">`+[['พักร้อน','6/10'],['ลาป่วย','28/30'],['ลากิจ','3/5']].map(b=>`<div class="card p-3"><div class="text-xs mut">${b[0]}</div><div class="font-bold text-lg mt-1" style="color:var(--pri2)">${b[1]}</div><div class="text-[11px] mut">วันคงเหลือ</div></div>`).join('')+`</div>
+    <button id="newLeave" class="btn w-full mt-4 py-3 rounded-2xl text-white font-semibold flex items-center justify-center gap-2" style="background:var(--pri)"><i data-lucide="plus" class="w-5 h-5"></i>ขอลาใหม่</button>
+    <div class="font-semibold mt-5 mb-3">ใบลาของฉัน</div><div class="space-y-3">`+
+    leaves.map(l=>`<div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--chip);color:var(--pri2)"><i data-lucide="file-text" class="w-5 h-5"></i></div><div class="flex-1"><div class="font-semibold">${l[0]}</div><div class="text-sm mut">${l[1]} · ${l[2]}</div></div>${pill(l[3])}</div>`).join('')+`</div>`;
+  }
+  if(S.tab==='who'){
+    h=`<div class="font-semibold text-lg mb-1">ใครลาบ้างวันนี้</div><div class="text-sm mut mb-3">พนักงานที่ลาอยู่ ${who.length} คน</div><div class="space-y-3">`+
+    who.map(w=>`<div class="card p-4 flex items-center gap-3"><div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-white" style="background:#D99B16;color:#1F242A">${w[0][0]}</div><div class="flex-1"><div class="font-semibold">${w[0]}</div><div class="text-sm mut">${w[1]} · ${w[3]}</div></div><span class="pill warn">${w[2]}</span></div>`).join('')+`</div>`;
+  }
+  v.innerHTML=`<div class="fade">${h}</div>`;
+  $('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" class="tab ${S.tab===t[0]?'on':''} flex flex-col items-center gap-1 py-2.5 text-xs font-medium"><i data-lucide="${t[2]}" class="w-6 h-6"></i>${t[1]}</button>`).join('');
+  lucide.createIcons();
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+  if($('bIn'))$('bIn').onclick=()=>startFlow('in');
+  if($('bOut'))$('bOut').onclick=()=>startFlow('out');
+  if($('tBlock'))$('tBlock').onchange=e=>{S.block=e.target.checked};
+  if($('tTest'))$('tTest').onchange=e=>{S.test=e.target.checked;render()};
+  if($('tDist'))$('tDist').oninput=e=>{S.testDist=+e.target.value;$('tDv').textContent=S.testDist+' ม.'};
+  if($('tTime'))$('tTime').onchange=e=>{S.testTime=e.target.value};
+  if($('bSync'))$('bSync').onclick=flush;
+  if($('bPing'))$('bPing').onclick=ping;
+  if($('tSite'))$('tSite').onchange=e=>{S.testSite=+e.target.value};
+  if($('newLeave'))$('newLeave').onclick=()=>{leaves.unshift(['ลากิจ','ขอใหม่ (ตัวอย่าง)','1 วัน','รออนุมัติ']);toast('ส่งใบลาเรียบร้อย รอการอนุมัติ');render()};
+  renderDue();
+}
+
+let tt;
+function toast(msg,type='ok'){
+  const c={ok:['#16a34a','check-circle-2'],warn:['#d97706','alert-triangle'],err:['#dc2626','map-pin-off'],info:['#1F242A','loader']}[type];
+  $('toastBox').style.background=c[0];$('toastIco').innerHTML=`<i data-lucide="${c[1]}" class="w-6 h-6"></i>`;lucide.createIcons();
+  $('toastTxt').textContent=msg;$('toast').classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>$('toast').classList.remove('show'),type==='ok'||type==='info'?3200:5000)}
+
+const fmt=d=>d==null?'–':d+' ม.';
+const QK='tc_queue',UK='tc_user';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let Q=ls.get(QK,[]);S.user=ls.get(UK,null);S.sync='';S.pos=null;S.flushing=false;
+const saveQ=()=>ls.set(QK,Q);
+const syncTxt=()=>!SCRIPT_URL?'ยังไม่ได้ตั้งค่า URL':S.sync||(Q.length?`รอส่ง ${Q.length} รายการ`:'พร้อมส่งข้อมูล');
+function showUser(){
+  $('empId').textContent=S.user?S.user.id:'ยังไม่ระบุ';
+  $('empName').textContent=S.user?S.user.name:'กรุณากรอกข้อมูลพนักงาน';
+}
+function openProf(){
+  $('pId').value=S.user?S.user.id:'';$('pName').value=S.user?S.user.name:'';
+  $('pErr').textContent='';$('pCancel').style.display=S.user?'':'none';
+  $('prof').classList.replace('hidden','flex');
+}
+$('chUser').onclick=openProf;
+$('pCancel').onclick=()=>$('prof').classList.replace('flex','hidden');
+$('pSave').onclick=()=>{
+  const id=$('pId').value.trim(),name=$('pName').value.trim();
+  if(!id||!name){$('pErr').textContent='กรุณากรอกรหัสพนักงานและชื่อ-นามสกุลให้ครบ';return}
+  const changed=!S.user||S.user.id!==id;
+  S.user={id,name};
+  const saved=ls.set(UK,S.user);
+  if(changed){S.inT=S.outT=null;S.inSt=S.outSt=null;S.inDist=S.outDist=null;S.inSite=S.outSite='';S.inNote=S.outNote=''}
+  $('prof').classList.replace('flex','hidden');showUser();render();
+  if(saved)toast('บันทึกข้อมูลพนักงานแล้ว','ok');else toast('จำค่าในเครื่องไม่ได้ (เบราว์เซอร์ปิดการเก็บข้อมูล)','warn');
+};
+function grabPhoto(){
+  const v=$('vid');
+  if(!S.stream||!v.videoWidth)return S.photoData||'';
+  const w=480,h=Math.round(v.videoHeight*w/v.videoWidth),c=document.createElement('canvas');
+  c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);
+  return c.toDataURL('image/jpeg',0.6);
+}
+function record(type,n,photo){
+  if(!SCRIPT_URL)return;
+  const isIn=type==='in',mins=isIn?S.inSt.late:S.outSt.early;
+  Q.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),token:SCRIPT_TOKEN,type,
+    date:n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate()),time:hm(n)+':'+pad(n.getSeconds()),
+    empId:S.user.id,name:S.user.name,status:isIn?(mins>0?'มาสาย':'ตรงเวลา'):(mins>0?'ออกก่อนเวลา':'ปกติ'),minutes:mins,
+    site:isIn?S.inSite:S.outSite,distance:isIn?S.inDist:S.outDist,inArea:(isIn?S.inDist:S.outDist)==null?null:(isIn?S.inDist:S.outDist)<=RADIUS,lat:S.pos?S.pos.lat:'',lng:S.pos?S.pos.lng:'',note:isIn?S.inNote:S.outNote,photo,test:S.test});
+  saveQ();flush();
+}
+async function flush(){
+  if(!SCRIPT_URL||S.flushing||!Q.length)return;
+  S.flushing=true;S.sync='กำลังส่งข้อมูล...';if(S.tab==='clock')render();
+  let fail=false;
+  while(Q.length&&!fail){
+    try{
+      const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(Q[0])});
+      const j=await r.json();
+      if(!j.ok)throw new Error(j.error);
+      Q.shift();saveQ();
+    }catch(e){fail=true;S.err=String((e&&e.message)||e)}
+  }
+  S.flushing=false;
+  S.sync=fail?`ส่งไม่สำเร็จ รอส่ง ${Q.length} รายการ — ${esc(errHint(S.err))}`:'ส่งข้อมูลล่าสุดแล้ว ✓';
+  if(fail)toast('ส่งไม่สำเร็จ: '+errHint(S.err),'warn');
+  if(S.tab==='clock')render();
+}
+function camFail(e){
+  let m='เปิดกล้องในหน้านี้ไม่ได้';
+  if(!window.isSecureContext)m+=' (ต้องเปิดผ่าน HTTPS)';
+  else if(e&&e.name==='NotAllowedError')m+=' (ยังไม่ได้อนุญาตกล้อง หรือถูกบล็อกโดยแอป/หน้าเว็บที่เปิดอยู่)';
+  else if(e&&e.name==='NotFoundError')m+=' (ไม่พบกล้อง)';
+  $('camMsg').textContent=m+' — กดปุ่มด้านล่างเพื่อถ่ายด้วยกล้องเครื่อง';
+}
+function fileToDataURL(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=480,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',0.6))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(f)})}
+$('bFile').onclick=()=>$('fileCam').click();
+$('fileCam').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.photoData=await fileToDataURL(f);e.target.value='';if(S.photoData){$('prev').src=S.photoData;$('prev').classList.remove('hidden');$('camMsg').textContent='ได้รูปแล้ว ✓ กด "ถ่ายรูปและบันทึกเวลา" ได้เลย'}else $('camMsg').textContent='อ่านรูปไม่สำเร็จ ลองถ่ายใหม่อีกครั้ง'};
+function errHint(m){
+  m=String(m||'');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'เชื่อมต่อ Apps Script ไม่ได้ (ตรวจว่า Deploy เป็น Anyone และเปิดหน้านี้ผ่าน HTTPS นอกพรีวิว Claude)';
+  if(/Unexpected token|JSON/i.test(m))return 'Apps Script ตอบเป็นหน้าเว็บ ไม่ใช่ข้อมูล (มักเกิดจากสิทธิ์ไม่ใช่ Anyone หรือ URL ไม่ใช่ /exec)';
+  return m;
+}
+async function ping(){
+  toast('กำลังทดสอบการเชื่อมต่อ...','info');
+  try{const r=await fetch(SCRIPT_URL);const j=await r.json();
+    if(j.ok)toast('เชื่อมต่อ Apps Script ได้ ✓','ok');else throw new Error(j.error||'ไม่ทราบสาเหตุ')}
+  catch(e){toast(errHint((e&&e.message)||e),'err')}
+}
+function nowT(){const n=new Date();if(S.test&&S.testTime){const p=S.testTime.split(':');n.setHours(+p[0],+p[1],0,0)}return n}
+function dayStatuses(){
+  const a=[];
+  if(S.inSt&&S.inSt.late>0)a.push('มาสาย '+S.inSt.late+' นาที');
+  if(S.outSt&&S.outSt.early>0)a.push('ออกก่อนเวลา '+S.outSt.early+' นาที');
+  if(!a.length)a.push(S.outT?'ปกติ':'ตรงเวลา');
+  return a;
+}
+function hav(a,b,c,d){const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(x))}
+function nearest(la,ln){let b=null;for(const t of SITES){const d=hav(la,ln,t.lat,t.lng);if(!b||d<b.d)b={d,site:t}}return b}
+function getDist(){
+  return new Promise((res,rej)=>{
+    if(S.test){S.pos=null;return res({d:S.testDist,site:SITES[S.testSite]})}
+    if(!navigator.geolocation)return rej(new Error('no gps'));
+    navigator.geolocation.getCurrentPosition(p=>{S.pos={lat:p.coords.latitude,lng:p.coords.longitude};res(nearest(p.coords.latitude,p.coords.longitude))},rej,{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  });
+}
+async function startFlow(mode){
+  if(!S.user){openProf();return}
+  if(S.busy)return;S.busy=true;S.pos=null;
+  toast('กำลังตรวจสอบตำแหน่ง GPS...','info');
+  let d=null;
+  let site='';try{const r=await getDist();d=Math.round(r.d);site=r.site.name}catch(e){
+    if(S.block){S.busy=false;toast('อ่านตำแหน่ง GPS ไม่ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง หรือเปิดโหมดทดสอบพิกัด','err');return}
+  }
+  S.pend=d;S.pendSite=site;S.busy=false;
+  if(d!=null&&d>RADIUS){
+    if(S.block){toast(`อยู่นอกพื้นที่ ${RADIUS} เมตร (ใกล้สุด ${site} ห่าง ${d} ม.) ไม่สามารถลงเวลาได้`,'err');render();return}
+    toast(`คำเตือน: อยู่นอกพื้นที่ ${RADIUS} เมตร (ใกล้สุด ${site} ห่าง ${d} ม.)`,'warn');
+  }else if(d!=null)toast(`เช็กอินที่ ${site} ห่าง ${d} ม.`,'ok');
+  openCam(mode);
+}
+
+async function openCam(mode){
+  S.mode=mode;
+  $('camTitle').textContent=mode==='in'?'ถ่ายรูปลงเวลาเข้างาน':'ถ่ายรูปลงเวลาออกงาน';
+  $('cam').classList.replace('hidden','flex');$('note').value='';
+  $('vid').classList.add('hidden');$('fake').classList.remove('hidden');S.photoData='';$('prev').classList.add('hidden');$('camMsg').textContent='กำลังเปิดกล้อง...';
+  try{
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    $('vid').srcObject=S.stream;await $('vid').play();
+    $('vid').classList.remove('hidden');$('fake').classList.add('hidden');
+  }catch(e){S.stream=null;camFail(e)}
+}
+function closeCam(){
+  if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}
+  $('cam').classList.replace('flex','hidden');
+}
+$('camX').onclick=closeCam;
+$('shot').onclick=()=>{
+  const n=nowT(),t=hm(n),mm=n.getHours()*60+n.getMinutes(),photo=grabPhoto();
+  if(S.mode==='in'){
+    S.inT=n;S.inDist=S.pend;S.inSite=S.pendSite;S.inNote=$('note').value.trim();S.inSt={late:Math.max(0,mm-START)};
+    toast(S.inSt.late>0?`บันทึกเข้างาน ${t} น. สำเร็จ — มาสาย ${S.inSt.late} นาที`:`บันทึกเวลาเข้างานสำเร็จ ${t} น. ตรงเวลา`,S.inSt.late>0?'warn':'ok');
+  }else{
+    S.outT=n;S.outDist=S.pend;S.outSite=S.pendSite;S.outNote=$('note').value.trim();S.outSt={early:Math.max(0,END-mm)};
+    toast(S.outSt.early>0?`บันทึกออกงาน ${t} น. สำเร็จ — ออกก่อนเวลา ${S.outSt.early} นาที`:`บันทึกเวลาออกงานสำเร็จ ${t} น.`,S.outSt.early>0?'warn':'ok');
+  }
+  closeCam();render();record(S.mode,n,photo);
+};
+render();
+showUser();if(!S.user)openProf();flush();addEventListener('online',flush);
+</script>
+</body>
+</html>
